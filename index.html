@@ -130,12 +130,12 @@
       </div>
     </section>
 
-    <!-- PLAYLIST VIDEO BELAJAR (BEBAS IKLAN) -->
+    <!-- PLAYLIST VIDEO BELAJAR -->
     <section class="page-section" id="playlist-video" aria-label="Playlist Video Belajar">
       <div class="section-head">
         <div>
           <h2 class="section-heading">Playlist Video Belajar</h2>
-          <span class="section-sub">Seri pelajaran &amp; kajian tanpa iklan</span>
+          <span class="section-sub">Seri pelajaran &amp; kajian terstruktur</span>
         </div>
         <button type="button" class="link-action" id="closePlayerBtn" style="display: none;">← Semua Playlist</button>
       </div>
@@ -276,7 +276,6 @@
       }
     });
 
-    // Menyatukan ejaan kategori ganda seperti "Khutbah Jumat" dan "Khotbah Jum'at"
     function normalizeCategoryKey(cat) {
       const clean = (cat || "").trim().toLowerCase().replace(/['’`]/g, "");
       if (clean === "khutbah jumat" || clean === "khotbah jumat") {
@@ -498,7 +497,14 @@
       }).join("");
     }
 
-    // --- PLAYLIST VIDEO BELAJAR (TANPA IKLAN) ---
+    // --- PLAYLIST VIDEO BELAJAR ---
+    function getYoutubeEmbedUrl(rawUrl) {
+      const url = (rawUrl || "").trim();
+      const match = url.match(/(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube-nocookie\.com\/embed\/|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/);
+      if (!match) return null;
+      return `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0`;
+    }
+
     function renderAdFreeVideo(videoUrl, title) {
       const box = document.getElementById("homeVideoFrameBox");
       const clean = (videoUrl || "").trim();
@@ -506,6 +512,15 @@
         box.innerHTML = `<div style="padding:20px;color:#fff;">Link video belum tersedia.</div>`;
         return;
       }
+
+      const ytEmbed = getYoutubeEmbedUrl(clean);
+      if (ytEmbed) {
+        box.innerHTML = `
+          <iframe src="${ytEmbed}" title="${title || "Video Kajian"}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        `;
+        return;
+      }
+
       const isDirectStream = /\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(clean);
       if (isDirectStream) {
         box.innerHTML = `
