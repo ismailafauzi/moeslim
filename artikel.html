@@ -65,10 +65,9 @@
   </footer>
 
   <script>
-    // GANTI DENGAN KREDENSIAL SUPABASE ANDA
-    const SUPABASE_URL = 'https://URL-PROYEK-ANDA.supabase.co';
-    const SUPABASE_ANON_KEY = 'ANON-KEY-ANDA';
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const defaultUrl = "https://ijipnnhgbzwatdzbdlek.supabase.co";
+    const defaultKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
+    const db = supabase.createClient(defaultUrl, defaultKey);
 
     async function loadSingleArticle() {
       const params = new URLSearchParams(window.location.search);
@@ -112,7 +111,6 @@
       document.getElementById('artBody').innerHTML = data.content;
     }
 
-    // Dark Mode
     const themeBtn = document.getElementById('themeBtn');
     if (localStorage.getItem('theme') === 'dark') {
       document.body.classList.add('dark-mode');
