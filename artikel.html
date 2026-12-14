@@ -11,7 +11,6 @@
   <link rel="icon" type="image/png" href="logo-moeslim.png">
   <link rel="stylesheet" href="style.css">
   <style>
-    /* Pengaman ukuran logo agar tidak pernah membesar penuh */
     .brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
     .brand-logo-img { height: 38px !important; max-height: 38px !important; width: auto !important; border-radius: 8px; object-fit: contain; }
   </style>
@@ -166,120 +165,143 @@
     }
 
     function injectArticleSchema(article, pageUrl) {
-      const script = document.createElement("script");
-      script.type = "application/ld+json";
-      script.textContent = JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Article",
-        "headline": article.title,
-        "author": { "@type": "Person", "name": article.author || "Redaksi" },
-        "datePublished": article.created_at,
-        "image": article.image_url ? [article.image_url] : undefined,
-        "mainEntityOfPage": pageUrl
-      });
-      document.head.appendChild(script);
+      try {
+        const script = document.createElement("script");
+        script.type = "application/ld+json";
+        script.textContent = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          "headline": article.title,
+          "author": { "@type": "Person", "name": article.author || "Redaksi" },
+          "datePublished": article.created_at,
+          "image": article.image_url ? [article.image_url] : undefined,
+          "mainEntityOfPage": pageUrl
+        });
+        document.head.appendChild(script);
+      } catch (_) {}
     }
 
     async function loadRelated(currentSlug, category) {
       if (!category) return;
-      const { data } = await db
-        .from("articles")
-        .select("title, slug, category, author, created_at, excerpt, image_url")
-        .eq("is_published", true)
-        .eq("category", category)
-        .neq("slug", currentSlug)
-        .limit(2);
+      try {
+        const { data } = await db
+          .from("articles")
+          .select("title, slug, category, author, created_at, excerpt, image_url")
+          .eq("is_published", true)
+          .eq("category", category)
+          .neq("slug", currentSlug)
+          .limit(2);
 
-      if (data && data.length > 0) {
-        document.getElementById("relatedSection").style.display = "block";
-        document.getElementById("relatedGrid").innerHTML = data.map(item => `
-          <article class="article-card">
-            ${item.image_url ? `<a href="artikel.html?slug=${encodeURIComponent(item.slug)}" class="thumb-wrap"><img src="${item.image_url}" alt="${item.title}" loading="lazy"></a>` : ""}
-            <span class="card-cat-label">${item.category}</span>
-            <h3 class="card-heading"><a href="artikel.html?slug=${encodeURIComponent(item.slug)}">${item.title}</a></h3>
-            <p class="card-summary">${item.excerpt || ""}</p>
-          </article>
-        `).join("");
-      }
+        if (data && data.length > 0) {
+          document.getElementById("relatedSection").style.display = "block";
+          document.getElementById("relatedGrid").innerHTML = data.map(item => `
+            <article class="article-card">
+              ${item.image_url ? `<a href="artikel.html?slug=${encodeURIComponent(item.slug)}" class="thumb-wrap"><img src="${item.image_url}" alt="${item.title}" loading="lazy"></a>` : ""}
+              <span class="card-cat-label">${item.category}</span>
+              <h3 class="card-heading"><a href="artikel.html?slug=${encodeURIComponent(item.slug)}">${item.title}</a></h3>
+              <p class="card-summary">${item.excerpt || ""}</p>
+            </article>
+          `).join("");
+        }
+      } catch (_) {}
     }
 
     async function initDetail() {
-      const params = new URLSearchParams(window.location.search);
-      const slug = params.get("slug");
+      const titleEl = document.getElementById("detailTitle");
+      const bodyEl = document.getElementById("detailBody");
 
-      if (!slug) {
-        document.getElementById("detailTitle").textContent = "Artikel tidak ditemukan.";
-        return;
-      }
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get("slug");
 
-      const { data, error } = await db
-        .from("articles")
-        .select("*")
-        .eq("slug", slug)
-        .eq("is_published", true)
-        .single();
-
-      if (error || !data) {
-        document.getElementById("detailTitle").textContent = "Artikel tidak ditemukan atau belum diterbitkan.";
-        return;
-      }
-
-      db.rpc("increment_article_views", { article_slug: slug }).catch(() => {});
-
-      const pageUrl = window.location.href;
-      const dateStr = new Date(data.created_at).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
-      const readTime = estimateReadTime(data.content);
-
-      document.title = `${data.title} — portalmoeslim.com`;
-      document.getElementById("ogTitle").setAttribute("content", data.title);
-      if (data.excerpt) {
-        document.getElementById("ogDesc").setAttribute("content", data.excerpt);
-        const metaDesc = document.querySelector('meta[name="description"]');
-        if (metaDesc) metaDesc.setAttribute("content", data.excerpt);
-      }
-
-      const catBack = document.getElementById("catBackLink");
-      catBack.textContent = data.category || "Kategori";
-      catBack.href = `index.html?kategori=${encodeURIComponent(data.category || "")}`;
-
-      document.getElementById("detailTitle").textContent = data.title;
-      document.getElementById("detailMeta").innerHTML = `
-        <span><strong>${data.author || "Redaksi"}</strong></span>
-        <span>•</span>
-        <span>${dateStr}</span>
-        <span>•</span>
-        <span>${readTime}</span>
-        <span>•</span>
-        <a href="index.html?kategori=${encodeURIComponent(data.category || "")}" style="color: var(--royal); font-weight: 700; text-decoration: none;">${data.category || ""}</a>
-      `;
-
-      if (data.image_url) {
-        const heroImg = document.getElementById("detailHeroImg");
-        heroImg.src = data.image_url;
-        heroImg.alt = data.title;
-        heroImg.style.display = "block";
-        heroImg.onerror = () => { heroImg.style.display = "none"; };
-      }
-
-      const waText = encodeURIComponent(`${data.title}\n${pageUrl}`);
-      document.getElementById("shareWaBtn").href = `https://wa.me/?text=${waText}`;
-
-      document.getElementById("copyLinkBtn").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(pageUrl);
-          document.getElementById("copyStatus").textContent = "Link tersalin";
-        } catch {
-          document.getElementById("copyStatus").textContent = "Salin manual dari address bar";
+        if (!slug) {
+          titleEl.textContent = "Artikel tidak ditemukan.";
+          return;
         }
-      });
 
-      document.getElementById("detailBody").innerHTML = data.content || "";
-      injectArticleSchema(data, pageUrl);
-      loadRelated(data.slug, data.category);
+        // Ambil artikel berdasarkan slug terlebih dahulu (tanpa memaksa .single() gagal jika ada duplikat slug)
+        const { data, error } = await db
+          .from("articles")
+          .select("*")
+          .eq("slug", slug)
+          .eq("is_published", true)
+          .limit(1);
+
+        const article = Array.isArray(data) ? data[0] : data;
+
+        if (error || !article) {
+          titleEl.textContent = "Artikel tidak ditemukan atau belum diterbitkan.";
+          if (error) {
+            bodyEl.innerHTML = `<p class="section-sub">Detail: ${error.message}</p>`;
+          }
+          return;
+        }
+
+        const pageUrl = window.location.href;
+        const dateStr = article.created_at
+          ? new Date(article.created_at).toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric"
+            })
+          : "";
+        const readTime = estimateReadTime(article.content);
+
+        document.title = `${article.title} — portalmoeslim.com`;
+        const ogTitle = document.getElementById("ogTitle");
+        if (ogTitle) ogTitle.setAttribute("content", article.title);
+        if (article.excerpt) {
+          const ogDesc = document.getElementById("ogDesc");
+          if (ogDesc) ogDesc.setAttribute("content", article.excerpt);
+          const metaDesc = document.querySelector('meta[name="description"]');
+          if (metaDesc) metaDesc.setAttribute("content", article.excerpt);
+        }
+
+        const catBack = document.getElementById("catBackLink");
+        catBack.textContent = article.category || "Kategori";
+        catBack.href = `index.html?kategori=${encodeURIComponent(article.category || "")}`;
+
+        titleEl.textContent = article.title;
+        document.getElementById("detailMeta").innerHTML = `
+          <span><strong>${article.author || "Redaksi"}</strong></span>
+          ${dateStr ? `<span>•</span><span>${dateStr}</span>` : ""}
+          <span>•</span>
+          <span>${readTime}</span>
+          ${article.category ? `<span>•</span><a href="index.html?kategori=${encodeURIComponent(article.category)}" style="color: var(--royal); font-weight: 700; text-decoration: none;">${article.category}</a>` : ""}
+        `;
+
+        if (article.image_url) {
+          const heroImg = document.getElementById("detailHeroImg");
+          heroImg.src = article.image_url;
+          heroImg.alt = article.title;
+          heroImg.style.display = "block";
+          heroImg.onerror = () => { heroImg.style.display = "none"; };
+        }
+
+        const waText = encodeURIComponent(`${article.title}\n${pageUrl}`);
+        document.getElementById("shareWaBtn").href = `https://wa.me/?text=${waText}`;
+
+        document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(pageUrl);
+            document.getElementById("copyStatus").textContent = "Link tersalin";
+          } catch {
+            document.getElementById("copyStatus").textContent = "Salin manual dari address bar";
+          }
+        });
+
+        bodyEl.innerHTML = article.content || article.excerpt || "";
+        injectArticleSchema(article, pageUrl);
+        loadRelated(article.slug, article.category);
+
+        // Catat views di latar belakang secara terpisah agar tidak memblokir konten
+        try {
+          await db.rpc("increment_article_views", { article_slug: slug });
+        } catch (_) {}
+      } catch (err) {
+        titleEl.textContent = "Terjadi kendala saat memuat artikel.";
+        bodyEl.innerHTML = `<p class="section-sub">${err && err.message ? err.message : "Silakan muat ulang halaman."}</p>`;
+      }
     }
 
     initDetail();
