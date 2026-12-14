@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Memuat Artikel...</title>
+  <title>Memuat Artikel... - portalmoeslim.com</title>
+  <link rel="icon" type="image/png" href="logo-moeslim.png">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -11,7 +12,8 @@
 
   <header class="container top-header">
     <a href="index.html" class="logo">
-      <span class="logo-icon">❖</span> portalmuslim.id
+      <img src="logo-moeslim.png" alt="Logo MOESLIM" class="site-logo-img">
+      <span class="brand-name">portalmoeslim.com</span>
     </a>
     <div class="banner-donasi">
       <div class="banner-text">
@@ -60,7 +62,7 @@
 
   <footer>
     <div class="container">
-      &copy; 2026 Portal Dakwah Islam. Seluruh hak cipta dilindungi.
+      &copy; 2026 portalmoeslim.com. Seluruh hak cipta dilindungi.
     </div>
   </footer>
 
@@ -105,7 +107,7 @@
         day: 'numeric', month: 'long', year: 'numeric'
       });
 
-      document.title = `${data.title} - portalmuslim.id`;
+      document.title = `${data.title} - portalmoeslim.com`;
       document.getElementById('artTitle').textContent = data.title;
       document.getElementById('artMeta').innerHTML = `
         <span>👤 oleh <strong>${data.author}</strong></span>
