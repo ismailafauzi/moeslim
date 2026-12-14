@@ -89,6 +89,7 @@ a {
 
 .brand-logo-img {
   height: 38px;
+  max-height: 38px;
   width: auto;
   border-radius: 8px;
   object-fit: contain;
@@ -401,30 +402,37 @@ body.dark-mode .btn-navy {
   background-color: var(--royal);
 }
 
-/* 4. KATEGORI ARTIKEL STRIP */
+/* 4. KATEGORI ARTIKEL STRIP (SEJAJAR RAPI) */
 .category-strip-section {
   margin-top: 28px;
 }
 
 .category-pills {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
   padding-bottom: 6px;
-  scrollbar-width: thin;
 }
 
 .category-pill {
-  padding: 7px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 14px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background-color: var(--card-bg);
   color: var(--text);
+  font-family: inherit;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
+  vertical-align: middle;
 }
 
 .category-pill:hover,
@@ -873,6 +881,7 @@ body.dark-mode .site-footer {
 
   .brand-logo-img {
     height: 32px;
+    max-height: 32px;
   }
 
   .donation-banner {
