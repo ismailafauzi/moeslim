@@ -9,7 +9,6 @@
 </head>
 <body>
 
-  <!-- TOP HEADER -->
   <header class="container top-header">
     <a href="index.html" class="logo">
       <span class="logo-icon">❖</span> portalmuslim.id
@@ -23,33 +22,34 @@
     </div>
   </header>
 
-  <!-- NAVBAR -->
   <nav class="navbar">
     <div class="container nav-content">
-      <ul class="nav-links">
-        <li><a href="index.html" onclick="filterCategory('')">Beranda</a></li>
-        <li class="dropdown">
-          <a>Kategori ▾</a>
-          <ul class="dropdown-menu">
-            <li><a onclick="filterCategory('Akidah')">Akidah</a></li>
-            <li><a onclick="filterCategory('Manhaj')">Manhaj</a></li>
-            <li><a onclick="filterCategory('Fikih')">Fikih</a></li>
-            <li><a onclick="filterCategory('Akhlak dan Nasihat')">Akhlak dan Nasihat</a></li>
-            <li><a onclick="filterCategory('Fatwa Ulama')">Fatwa Ulama</a></li>
-            <li><a onclick="filterCategory('Tazkiyatun Nufus')">Tazkiyatun Nufus</a></li>
-            <li><a onclick="filterCategory('Khotbah Jum\'at')">Khotbah Jum'at</a></li>
-          </ul>
-        </li>
-      </ul>
+      <div class="nav-left">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu">☰ Menu</button>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" onclick="filterCategory('')">Beranda</a></li>
+          <li class="dropdown" id="catDropdown">
+            <a onclick="toggleDropdown(event)">Kategori ▾</a>
+            <ul class="dropdown-menu">
+              <li><a onclick="filterCategory('Akidah')">Akidah</a></li>
+              <li><a onclick="filterCategory('Manhaj')">Manhaj</a></li>
+              <li><a onclick="filterCategory('Fikih')">Fikih</a></li>
+              <li><a onclick="filterCategory('Akhlak dan Nasihat')">Akhlak dan Nasihat</a></li>
+              <li><a onclick="filterCategory('Fatwa Ulama')">Fatwa Ulama</a></li>
+              <li><a onclick="filterCategory('Tazkiyatun Nufus')">Tazkiyatun Nufus</a></li>
+              <li><a onclick="filterCategory('Khotbah Jum\'at')">Khotbah Jum'at</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
 
       <div class="nav-actions">
-        <input type="text" id="searchInput" class="search-input" placeholder="Cari judul artikel...">
-        <button class="theme-toggle" id="themeBtn">🌙 Gelap</button>
+        <input type="text" id="searchInput" class="search-input" placeholder="Cari artikel...">
+        <button type="button" class="theme-toggle" id="themeBtn">🌙 Gelap</button>
       </div>
     </div>
   </nav>
 
-  <!-- DAFTAR ARTIKEL -->
   <main class="container">
     <div class="section-header">
       <h2 class="section-title" id="listHeading">Artikel Terbaru</h2>
@@ -75,6 +75,22 @@
     let currentCategory = '';
     let searchQuery = '';
 
+    function closeMobileNav() {
+      document.getElementById('navLinks').classList.remove('mobile-open');
+      document.getElementById('catDropdown').classList.remove('open');
+    }
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('mobile-open');
+    });
+
+    function toggleDropdown(e) {
+      if (window.innerWidth <= 768) {
+        e.preventDefault();
+        document.getElementById('catDropdown').classList.toggle('open');
+      }
+    }
+
     async function fetchArticles() {
       const listContainer = document.getElementById('articleList');
       listContainer.innerHTML = '<p>Memuat artikel...</p>';
@@ -85,13 +101,8 @@
         .eq('is_published', true)
         .order('created_at', { ascending: false });
 
-      if (currentCategory) {
-        query = query.eq('category', currentCategory);
-      }
-
-      if (searchQuery) {
-        query = query.ilike('title', `%${searchQuery}%`);
-      }
+      if (currentCategory) query = query.eq('category', currentCategory);
+      if (searchQuery) query = query.ilike('title', `%${searchQuery}%`);
 
       const { data, error } = await query;
 
@@ -109,13 +120,14 @@
         const tanggal = new Date(item.created_at).toLocaleDateString('id-ID', {
           day: 'numeric', month: 'long', year: 'numeric'
         });
+
         const imgTag = item.image_url
-          ? `<img src="${item.image_url}" alt="${item.title}" class="card-thumb" loading="lazy">`
-          : `<div class="card-thumb"></div>`;
+          ? `<img src="${item.image_url}" alt="${item.title}" class="card-thumb" loading="lazy" onerror="this.style.display='none'">`
+          : '';
 
         return `
           <article class="article-card">
-            <a href="artikel.html?slug=${item.slug}">${imgTag}</a>
+            ${imgTag ? `<a href="artikel.html?slug=${item.slug}" class="card-thumb-link">${imgTag}</a>` : ''}
             <div class="card-body">
               <div class="card-category">${item.category}</div>
               <h3 class="card-title">
@@ -131,6 +143,7 @@
 
     function filterCategory(category) {
       currentCategory = category;
+      closeMobileNav();
       const heading = document.getElementById('listHeading');
       const resetBtn = document.getElementById('resetBtn');
 
