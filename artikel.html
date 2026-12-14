@@ -9,7 +9,6 @@
 </head>
 <body>
 
-  <!-- TOP HEADER -->
   <header class="container top-header">
     <a href="index.html" class="logo">
       <span class="logo-icon">❖</span> portalmuslim.id
@@ -23,32 +22,33 @@
     </div>
   </header>
 
-  <!-- NAVBAR -->
   <nav class="navbar">
     <div class="container nav-content">
-      <ul class="nav-links">
-        <li><a href="index.html">Beranda</a></li>
-        <li class="dropdown">
-          <a>Kategori ▾</a>
-          <ul class="dropdown-menu">
-            <li><a href="index.html?kategori=Akidah">Akidah</a></li>
-            <li><a href="index.html?kategori=Manhaj">Manhaj</a></li>
-            <li><a href="index.html?kategori=Fikih">Fikih</a></li>
-            <li><a href="index.html?kategori=Akhlak dan Nasihat">Akhlak dan Nasihat</a></li>
-            <li><a href="index.html?kategori=Fatwa Ulama">Fatwa Ulama</a></li>
-            <li><a href="index.html?kategori=Tazkiyatun Nufus">Tazkiyatun Nufus</a></li>
-            <li><a href="index.html?kategori=Khotbah Jum'at">Khotbah Jum'at</a></li>
-          </ul>
-        </li>
-      </ul>
+      <div class="nav-left">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menu">☰ Menu</button>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html">Beranda</a></li>
+          <li class="dropdown" id="catDropdown">
+            <a onclick="toggleDropdown(event)">Kategori ▾</a>
+            <ul class="dropdown-menu">
+              <li><a href="index.html?kategori=Akidah">Akidah</a></li>
+              <li><a href="index.html?kategori=Manhaj">Manhaj</a></li>
+              <li><a href="index.html?kategori=Fikih">Fikih</a></li>
+              <li><a href="index.html?kategori=Akhlak dan Nasihat">Akhlak dan Nasihat</a></li>
+              <li><a href="index.html?kategori=Fatwa Ulama">Fatwa Ulama</a></li>
+              <li><a href="index.html?kategori=Tazkiyatun Nufus">Tazkiyatun Nufus</a></li>
+              <li><a href="index.html?kategori=Khotbah Jum'at">Khotbah Jum'at</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
 
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeBtn">🌙 Gelap</button>
+        <button type="button" class="theme-toggle" id="themeBtn">🌙 Gelap</button>
       </div>
     </div>
   </nav>
 
-  <!-- KONTEN ARTIKEL -->
   <main class="container">
     <article class="article-container" id="articleContainer">
       <h1 class="article-title" id="artTitle">Memuat artikel...</h1>
@@ -68,6 +68,17 @@
     const defaultUrl = "https://ijipnnhgbzwatdzbdlek.supabase.co";
     const defaultKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
     const db = supabase.createClient(defaultUrl, defaultKey);
+
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('mobile-open');
+    });
+
+    function toggleDropdown(e) {
+      if (window.innerWidth <= 768) {
+        e.preventDefault();
+        document.getElementById('catDropdown').classList.toggle('open');
+      }
+    }
 
     async function loadSingleArticle() {
       const params = new URLSearchParams(window.location.search);
@@ -104,7 +115,7 @@
 
       if (data.image_url) {
         document.getElementById('artImageWrapper').innerHTML = `
-          <img src="${data.image_url}" alt="${data.title}" class="featured-image">
+          <img src="${data.image_url}" alt="${data.title}" class="featured-image" onerror="this.style.display='none'">
         `;
       }
 
