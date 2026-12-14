@@ -30,6 +30,7 @@
           <div class="nav-dropdown" id="desktopCatDropdown"></div>
         </div>
         <a href="#artikel-terbaru" class="nav-link-btn">Artikel</a>
+        <a href="#playlist-video" class="nav-link-btn">Video Belajar</a>
         <a href="#donasi" class="nav-link-btn">Donasi</a>
       </nav>
 
@@ -60,6 +61,7 @@
       <ul class="mobile-drawer-list">
         <li><a href="index.html" onclick="resetHome(event)">Beranda</a></li>
         <li><a href="#artikel-terbaru" onclick="closeDrawer()">Artikel Terbaru</a></li>
+        <li><a href="#playlist-video" onclick="closeDrawer()">Video Belajar</a></li>
         <li><a href="#donasi" onclick="closeDrawer()">Donasi Dakwah</a></li>
       </ul>
       <div class="mobile-cat-grid" id="mobileCatGrid"></div>
@@ -128,6 +130,33 @@
       </div>
     </section>
 
+    <!-- PLAYLIST VIDEO BELAJAR (BEBAS IKLAN) -->
+    <section class="page-section" id="playlist-video" aria-label="Playlist Video Belajar">
+      <div class="section-head">
+        <div>
+          <h2 class="section-heading">Playlist Video Belajar</h2>
+          <span class="section-sub">Seri pelajaran &amp; kajian tanpa iklan</span>
+        </div>
+        <button type="button" class="link-action" id="closePlayerBtn" style="display: none;">← Semua Playlist</button>
+      </div>
+
+      <div class="player-layout" id="homePlayerBox" style="display: none;">
+        <div class="video-stage">
+          <div class="video-frame-box" id="homeVideoFrameBox"></div>
+          <h3 class="card-heading" id="homeActiveLessonTitle">Pilih pelajaran</h3>
+          <p class="card-summary" id="homeActivePlaylistDesc" style="-webkit-line-clamp: unset;"></p>
+        </div>
+        <aside class="lesson-list-box">
+          <h3 class="card-heading" id="homeActivePlaylistTitle" style="margin-bottom: 12px;">Daftar Pelajaran</h3>
+          <div id="homeLessonListContainer"></div>
+        </aside>
+      </div>
+
+      <div class="playlist-grid" id="homePlaylistGrid">
+        <p class="section-sub">Memuat playlist video...</p>
+      </div>
+    </section>
+
     <!-- 8. BANNER DUKUNGAN DAKWAH -->
     <section class="page-section" id="dukungan-dakwah" aria-label="Dukungan Dakwah">
       <div class="donation-banner">
@@ -161,6 +190,7 @@
             <li><a href="#artikel-pilihan">Artikel Pilihan</a></li>
             <li><a href="#artikel-terbaru">Artikel Terbaru</a></li>
             <li><a href="#artikel-populer">Artikel Populer</a></li>
+            <li><a href="#playlist-video">Playlist Video</a></li>
           </ul>
         </div>
 
@@ -197,6 +227,9 @@
     let searchTerm = "";
     let visibleCount = 6;
     const PAGE_STEP = 6;
+
+    let allPlaylists = [];
+    let activeLessons = [];
 
     document.getElementById("yearNow").textContent = new Date().getFullYear();
 
@@ -435,6 +468,121 @@
       }).join("");
     }
 
+    // --- PLAYLIST VIDEO BELAJAR (TANPA IKLAN) ---
+    function renderAdFreeVideo(videoUrl, title) {
+      const box = document.getElementById("homeVideoFrameBox");
+      const clean = (videoUrl || "").trim();
+      if (!clean) {
+        box.innerHTML = `<div style="padding:20px;color:#fff;">Link video belum tersedia.</div>`;
+        return;
+      }
+      const isDirectStream = /\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(clean);
+      if (isDirectStream) {
+        box.innerHTML = `
+          <video controls playsinline preload="metadata" controlsList="nodownload">
+            <source src="${clean}">
+          </video>
+        `;
+      } else {
+        box.innerHTML = `
+          <iframe src="${clean}" title="${title || "Video Kajian"}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        `;
+      }
+    }
+
+    function selectHomeLesson(index) {
+      const lesson = activeLessons[index];
+      if (!lesson) return;
+      document.getElementById("homeActiveLessonTitle").textContent = lesson.title || `Pelajaran ${index + 1}`;
+      renderAdFreeVideo(lesson.video_url, lesson.title);
+
+      document.querySelectorAll("#homeLessonListContainer .lesson-item-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === index);
+      });
+    }
+
+    async function openHomePlaylist(playlist) {
+      document.getElementById("homePlaylistGrid").style.display = "none";
+      document.getElementById("homePlayerBox").style.display = "grid";
+      document.getElementById("closePlayerBtn").style.display = "inline-block";
+
+      document.getElementById("homeActivePlaylistTitle").textContent = playlist.title;
+      document.getElementById("homeActivePlaylistDesc").textContent = playlist.description || "";
+
+      const listEl = document.getElementById("homeLessonListContainer");
+      listEl.innerHTML = `<p class="section-sub">Memuat daftar pelajaran...</p>`;
+
+      const { data, error } = await db
+        .from("playlist_videos")
+        .select("id, title, video_url, duration, sort_order")
+        .eq("playlist_id", playlist.id)
+        .order("sort_order", { ascending: true });
+
+      if (error || !data || data.length === 0) {
+        activeLessons = [];
+        listEl.innerHTML = `<p class="section-sub">Belum ada video di playlist ini.</p>`;
+        document.getElementById("homeActiveLessonTitle").textContent = "Belum ada video";
+        renderAdFreeVideo("", "");
+        return;
+      }
+
+      activeLessons = data;
+      listEl.innerHTML = data.map((v, idx) => `
+        <button type="button" class="lesson-item-btn" onclick="selectHomeLesson(${idx})">
+          <span><strong>${idx + 1}.</strong> ${v.title}</span>
+          ${v.duration ? `<span class="section-sub">${v.duration}</span>` : ""}
+        </button>
+      `).join("");
+
+      selectHomeLesson(0);
+    }
+
+    document.getElementById("closePlayerBtn").addEventListener("click", () => {
+      document.getElementById("homePlayerBox").style.display = "none";
+      document.getElementById("closePlayerBtn").style.display = "none";
+      document.getElementById("homePlaylistGrid").style.display = "grid";
+      document.getElementById("homeVideoFrameBox").innerHTML = "";
+    });
+
+    async function initPlaylists() {
+      const grid = document.getElementById("homePlaylistGrid");
+      try {
+        const { data, error } = await db
+          .from("video_playlists")
+          .select("id, title, slug, speaker, category, description, thumbnail_url, created_at")
+          .order("created_at", { ascending: false })
+          .limit(6);
+
+        if (error) {
+          grid.innerHTML = `<p class="section-sub">Playlist video akan tampil setelah tabel dibuat di Supabase.</p>`;
+          return;
+        }
+
+        allPlaylists = data || [];
+        if (allPlaylists.length === 0) {
+          grid.innerHTML = `<p class="section-sub">Belum ada playlist video yang ditambahkan.</p>`;
+          return;
+        }
+
+        grid.innerHTML = "";
+        allPlaylists.forEach((pl) => {
+          const card = document.createElement("article");
+          card.className = "playlist-card";
+          card.innerHTML = `
+            ${pl.thumbnail_url ? `<div class="thumb-wrap"><img src="${pl.thumbnail_url}" alt="${pl.title}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ""}
+            <span class="card-cat-label">${pl.category || "Kajian"}</span>
+            <h3 class="playlist-title">${pl.title}</h3>
+            ${pl.speaker ? `<div class="playlist-speaker">${pl.speaker}</div>` : ""}
+            <p class="card-summary">${pl.description || ""}</p>
+          `;
+          card.addEventListener("click", () => openHomePlaylist(pl));
+          grid.appendChild(card);
+        });
+      } catch (_) {
+        grid.innerHTML = `<p class="section-sub">Belum ada playlist video tersedia.</p>`;
+      }
+    }
+
     document.getElementById("resetFilterBtn").addEventListener("click", () => {
       selectCategory("", false);
     });
@@ -488,6 +636,7 @@
         document.getElementById("latestGrid").innerHTML = `<p class="section-sub">Gagal memuat artikel: ${error.message}</p>`;
         document.getElementById("featuredGrid").innerHTML = "";
         document.getElementById("popularList").innerHTML = "";
+        initPlaylists();
         return;
       }
 
@@ -496,6 +645,7 @@
       renderFeatured();
       renderLatest();
       renderPopular();
+      initPlaylists();
 
       const params = new URLSearchParams(window.location.search);
       const catParam = params.get("kategori");
