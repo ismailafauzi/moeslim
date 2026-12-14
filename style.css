@@ -55,20 +55,27 @@ body {
 }
 
 .logo {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text-color);
-  text-decoration: none;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-color);
   white-space: nowrap;
 }
 
-.logo-icon {
-  color: var(--primary-blue);
-  font-size: 26px;
+.site-logo-img {
+  height: 44px;
+  width: auto;
+  border-radius: 8px;
+  object-fit: contain;
+  display: block;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-color);
 }
 
 .banner-donasi {
@@ -432,8 +439,12 @@ footer {
     gap: 12px;
   }
 
-  .logo {
-    font-size: 21px;
+  .site-logo-img {
+    height: 38px;
+  }
+
+  .brand-name {
+    font-size: 18px;
   }
 
   .banner-donasi {
