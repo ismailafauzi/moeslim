@@ -68,15 +68,13 @@
   </footer>
 
   <script>
-    // GANTI DENGAN KREDENSIAL SUPABASE ANDA
-    const SUPABASE_URL = 'https://URL-PROYEK-ANDA.supabase.co';
-    const SUPABASE_ANON_KEY = 'ANON-KEY-ANDA';
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const defaultUrl = "https://ijipnnhgbzwatdzbdlek.supabase.co";
+    const defaultKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
+    const db = supabase.createClient(defaultUrl, defaultKey);
 
     let currentCategory = '';
     let searchQuery = '';
 
-    // Muat daftar artikel dari Supabase (tanpa menarik kolom 'content' agar cepat)
     async function fetchArticles() {
       const listContainer = document.getElementById('articleList');
       listContainer.innerHTML = '<p>Memuat artikel...</p>';
@@ -98,7 +96,7 @@
       const { data, error } = await query;
 
       if (error) {
-        listContainer.innerHTML = '<p>Gagal memuat artikel. Periksa koneksi Supabase.</p>';
+        listContainer.innerHTML = `<p>Gagal memuat artikel: ${error.message}</p>`;
         return;
       }
 
@@ -131,7 +129,6 @@
       }).join('');
     }
 
-    // Filter Kategori
     function filterCategory(category) {
       currentCategory = category;
       const heading = document.getElementById('listHeading');
@@ -147,7 +144,6 @@
       fetchArticles();
     }
 
-    // Pencarian real-time (debounce 400ms)
     let searchTimeout;
     document.getElementById('searchInput').addEventListener('input', (e) => {
       clearTimeout(searchTimeout);
@@ -157,7 +153,6 @@
       }, 400);
     });
 
-    // Dark Mode
     const themeBtn = document.getElementById('themeBtn');
     if (localStorage.getItem('theme') === 'dark') {
       document.body.classList.add('dark-mode');
@@ -170,7 +165,6 @@
       themeBtn.textContent = isDark ? '☀️ Terang' : '🌙 Gelap';
     });
 
-    // Cek jika ada parameter kategori di URL (misal dari halaman baca artikel)
     const urlParams = new URLSearchParams(window.location.search);
     const catParam = urlParams.get('kategori');
     if (catParam) {
