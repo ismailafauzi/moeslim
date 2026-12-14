@@ -19,7 +19,7 @@
   <header class="site-header">
     <div class="container header-bar">
       <a href="index.html" class="brand-link" onclick="resetHome(event)">
-        <img src="logo-moeslim.png" alt="Logo portalmoeslim.com" class="brand-logo-img">
+        <img src="logo-moeslim.png" alt="Logo portalmoeslim.com" class="brand-logo-img" style="height:38px;max-height:38px;width:auto;">
         <span class="brand-text">portalmoeslim.com</span>
       </a>
 
@@ -146,7 +146,7 @@
       <div class="footer-grid">
         <div>
           <a href="index.html" class="brand-link">
-            <img src="logo-moeslim.png" alt="Logo portalmoeslim.com" class="brand-logo-img">
+            <img src="logo-moeslim.png" alt="Logo portalmoeslim.com" class="brand-logo-img" style="height:38px;max-height:38px;width:auto;">
             <span class="footer-brand-name">portalmoeslim.com</span>
           </a>
           <p class="footer-desc">
@@ -203,7 +203,6 @@
     ];
 
     let allArticles = [];
-    let availableCategories = [];
     let selectedCategory = "";
     let searchTerm = "";
     let visibleCount = 6;
@@ -211,7 +210,6 @@
 
     document.getElementById("yearNow").textContent = new Date().getFullYear();
 
-    // Ikon Matahari & Bulan (SVG bersih)
     const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
     const MOON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
 
@@ -229,7 +227,6 @@
       applyTheme(!document.body.classList.contains("dark-mode"));
     });
 
-    // Navigasi & Mobile Drawer
     const mobileDrawer = document.getElementById("mobileDrawer");
     const hamburgerBtn = document.getElementById("hamburgerBtn");
 
@@ -259,8 +256,7 @@
     function estimateReadTime(text) {
       const clean = (text || "").replace(/<[^>]*>/g, " ").trim();
       const words = clean ? clean.split(/\s+/).length : 0;
-      const mins = Math.max(1, Math.ceil(words / 200));
-      return `${mins} mnt baca`;
+      return `${Math.max(1, Math.ceil(words / 200))} mnt baca`;
     }
 
     function formatDateId(isoString) {
@@ -298,12 +294,10 @@
 
     function renderCategories() {
       const dbCats = Array.from(new Set(allArticles.map(a => (a.category || "").trim()).filter(Boolean)));
-      // Prioritaskan urutan kategori editorial jika tersedia di DB, lalu sertakan kategori lain yang ada di DB
       const ordered = [
         ...PREFERRED_CATEGORIES.filter(c => dbCats.includes(c)),
         ...dbCats.filter(c => !PREFERRED_CATEGORIES.includes(c))
       ];
-      availableCategories = ordered;
 
       const pillsEl = document.getElementById("categoryPills");
       const allBtn = `<button type="button" class="category-pill ${selectedCategory === "" ? "active" : ""}" onclick="selectCategory('')">Semua</button>`;
@@ -448,11 +442,24 @@
     });
 
     async function initHome() {
-      const { data, error } = await db
+      let { data, error } = await db
         .from("articles")
-        .select("*")
+        .select("id, title, slug, category, author, created_at, excerpt, image_url, is_featured, views")
         .eq("is_published", true)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(60);
+
+      // Fallback aman jika kolom is_featured atau views belum ada di tabel articles
+      if (error) {
+        const fallback = await db
+          .from("articles")
+          .select("id, title, slug, category, author, created_at, excerpt, image_url")
+          .eq("is_published", true)
+          .order("created_at", { ascending: false })
+          .limit(60);
+        data = fallback.data;
+        error = fallback.error;
+      }
 
       if (error) {
         document.getElementById("latestGrid").innerHTML = `<p class="section-sub">Gagal memuat artikel: ${error.message}</p>`;
