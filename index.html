@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Dakwah & Kajian Islam</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="container top-header">
+    <a href="index.html" class="logo">
+      <span class="logo-icon">❖</span> portalmuslim.id
+    </a>
+    <div class="banner-donasi">
+      <div class="banner-text">
+        MAU IKUT DAKWAH KE PULUHAN RIBU ORANG SETIAP HARI?
+        <span>Mari dukung operasional dakwah kami</span>
+      </div>
+      <a href="#donasi" class="btn-donasi">Donasi Sekarang!</a>
+    </div>
+  </header>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="container nav-content">
+      <ul class="nav-links">
+        <li><a href="index.html" onclick="filterCategory('')">Beranda</a></li>
+        <li class="dropdown">
+          <a>Kategori ▾</a>
+          <ul class="dropdown-menu">
+            <li><a onclick="filterCategory('Akidah')">Akidah</a></li>
+            <li><a onclick="filterCategory('Manhaj')">Manhaj</a></li>
+            <li><a onclick="filterCategory('Fikih')">Fikih</a></li>
+            <li><a onclick="filterCategory('Akhlak dan Nasihat')">Akhlak dan Nasihat</a></li>
+            <li><a onclick="filterCategory('Fatwa Ulama')">Fatwa Ulama</a></li>
+            <li><a onclick="filterCategory('Tazkiyatun Nufus')">Tazkiyatun Nufus</a></li>
+            <li><a onclick="filterCategory('Khotbah Jum\'at')">Khotbah Jum'at</a></li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="nav-actions">
+        <input type="text" id="searchInput" class="search-input" placeholder="Cari judul artikel...">
+        <button class="theme-toggle" id="themeBtn">🌙 Gelap</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- DAFTAR ARTIKEL -->
+  <main class="container">
+    <div class="section-header">
+      <h2 class="section-title" id="listHeading">Artikel Terbaru</h2>
+      <a class="reset-filter" id="resetBtn" onclick="filterCategory('')">Tampilkan Semua</a>
+    </div>
+
+    <div class="article-list" id="articleList">
+      <p>Memuat artikel...</p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      &copy; 2026 Portal Dakwah Islam. Seluruh hak cipta dilindungi.
+    </div>
+  </footer>
+
+  <script>
+    // GANTI DENGAN KREDENSIAL SUPABASE ANDA
+    const SUPABASE_URL = 'https://URL-PROYEK-ANDA.supabase.co';
+    const SUPABASE_ANON_KEY = 'ANON-KEY-ANDA';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentCategory = '';
+    let searchQuery = '';
+
+    // Muat daftar artikel dari Supabase (tanpa menarik kolom 'content' agar cepat)
+    async function fetchArticles() {
+      const listContainer = document.getElementById('articleList');
+      listContainer.innerHTML = '<p>Memuat artikel...</p>';
+
+      let query = db
+        .from('articles')
+        .select('title, slug, category, author, created_at, excerpt, image_url')
+        .eq('is_published', true)
+        .order('created_at', { ascending: false });
+
+      if (currentCategory) {
+        query = query.eq('category', currentCategory);
+      }
+
+      if (searchQuery) {
+        query = query.ilike('title', `%${searchQuery}%`);
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        listContainer.innerHTML = '<p>Gagal memuat artikel. Periksa koneksi Supabase.</p>';
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        listContainer.innerHTML = '<p>Belum ada artikel yang sesuai.</p>';
+        return;
+      }
+
+      listContainer.innerHTML = data.map(item => {
+        const tanggal = new Date(item.created_at).toLocaleDateString('id-ID', {
+          day: 'numeric', month: 'long', year: 'numeric'
+        });
+        const imgTag = item.image_url
+          ? `<img src="${item.image_url}" alt="${item.title}" class="card-thumb" loading="lazy">`
+          : `<div class="card-thumb"></div>`;
+
+        return `
+          <article class="article-card">
+            <a href="artikel.html?slug=${item.slug}">${imgTag}</a>
+            <div class="card-body">
+              <div class="card-category">${item.category}</div>
+              <h3 class="card-title">
+                <a href="artikel.html?slug=${item.slug}">${item.title}</a>
+              </h3>
+              <p class="card-excerpt">${item.excerpt || ''}</p>
+              <div class="card-meta">oleh <strong>${item.author}</strong> — ${tanggal}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Filter Kategori
+    function filterCategory(category) {
+      currentCategory = category;
+      const heading = document.getElementById('listHeading');
+      const resetBtn = document.getElementById('resetBtn');
+
+      if (category) {
+        heading.textContent = `Kategori: ${category}`;
+        resetBtn.style.display = 'inline';
+      } else {
+        heading.textContent = 'Artikel Terbaru';
+        resetBtn.style.display = 'none';
+      }
+      fetchArticles();
+    }
+
+    // Pencarian real-time (debounce 400ms)
+    let searchTimeout;
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        searchQuery = e.target.value.trim();
+        fetchArticles();
+      }, 400);
+    });
+
+    // Dark Mode
+    const themeBtn = document.getElementById('themeBtn');
+    if (localStorage.getItem('theme') === 'dark') {
+      document.body.classList.add('dark-mode');
+      themeBtn.textContent = '☀️ Terang';
+    }
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      themeBtn.textContent = isDark ? '☀️ Terang' : '🌙 Gelap';
+    });
+
+    // Cek jika ada parameter kategori di URL (misal dari halaman baca artikel)
+    const urlParams = new URLSearchParams(window.location.search);
+    const catParam = urlParams.get('kategori');
+    if (catParam) {
+      filterCategory(catParam);
+    } else {
+      fetchArticles();
+    }
+  </script>
+</body>
+</html>
