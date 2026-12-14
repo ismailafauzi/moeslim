@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playlist Belajar Video — portalmoeslim.com</title>
+  <meta name="description" content="Kumpulan playlist video kajian dan pelajaran Islam tanpa iklan di portalmoeslim.com.">
+  <link rel="icon" type="image/png" href="logo-moeslim.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .brand-link { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-logo-img { height: 38px !important; max-height: 38px !important; width: auto !important; border-radius: 8px; object-fit: contain; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-bar">
+      <a href="index.html" class="brand-link">
+        <img src="logo-moeslim.png" alt="Logo portalmoeslim.com" class="brand-logo-img" style="height:38px;max-height:38px;width:auto;">
+        <span class="brand-text">portalmoeslim.com</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Navigasi Utama">
+        <a href="index.html" class="nav-link-btn">Beranda</a>
+        <a href="index.html#artikel-terbaru" class="nav-link-btn">Artikel</a>
+        <a href="video.html" class="nav-link-btn">Playlist Video</a>
+        <a href="index.html#donasi" class="nav-link-btn">Donasi</a>
+      </nav>
+
+      <div class="header-tools">
+        <div class="search-box">
+          <svg class="search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="playlistSearch" placeholder="Cari playlist..." aria-label="Cari playlist">
+        </div>
+
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Ganti Tema" title="Ganti Tema">
+          <span id="themeIcon"></span>
+        </button>
+
+        <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="Buka Menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <ul class="mobile-drawer-list">
+        <li><a href="index.html">Beranda</a></li>
+        <li><a href="index.html#artikel-terbaru">Artikel Terbaru</a></li>
+        <li><a href="video.html">Playlist Video</a></li>
+        <li><a href="index.html#donasi">Donasi Dakwah</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 24px; padding-bottom: 48px;">
+    <section class="hero-section" style="margin-top: 0;">
+      <div class="hero-inner">
+        <h1 class="hero-title">Playlist Video Kajian &amp; Pelajaran</h1>
+        <p class="hero-desc">Belajar bertahap per seri kajian tanpa gangguan iklan.</p>
+      </div>
+    </section>
+
+    <!-- Area Pemutar Playlist Aktif -->
+    <section class="page-section" id="playerSection" style="display: none;">
+      <div class="section-head">
+        <div>
+          <h2 class="section-heading" id="activePlaylistTitle">Judul Playlist</h2>
+          <span class="section-sub" id="activePlaylistMeta"></span>
+        </div>
+        <button type="button" class="link-action" id="backToCatalogBtn">← Semua Playlist</button>
+      </div>
+
+      <div class="player-layout">
+        <div class="video-stage">
+          <div class="video-frame-box" id="videoFrameBox"></div>
+          <h3 class="card-heading" id="activeLessonTitle">Pilih pelajaran</h3>
+          <p class="card-summary" id="activePlaylistDesc" style="-webkit-line-clamp: unset;"></p>
+        </div>
+
+        <aside class="lesson-list-box">
+          <h3 class="card-heading" style="margin-bottom: 12px;">Daftar Pelajaran</h3>
+          <div id="lessonListContainer"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Katalog Semua Playlist -->
+    <section class="page-section" id="catalogSection">
+      <div class="section-head">
+        <h2 class="section-heading">Daftar Playlist</h2>
+        <span class="section-sub" id="playlistCountLabel"></span>
+      </div>
+      <div class="playlist-grid" id="playlistGrid">
+        <p class="section-sub">Memuat playlist video...</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>&copy; 2026 portalmoeslim.com. Seluruh hak cipta dilindungi.</span>
+        <a href="index.html" style="text-decoration: none;">Kembali ke Beranda</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const defaultUrl = "https://ijipnnhgbzwatdzbdlek.supabase.co";
+    const defaultKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
+    const db = supabase.createClient(defaultUrl, defaultKey);
+
+    const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+    const MOON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+    const themeBtn = document.getElementById("themeBtn");
+    const themeIcon = document.getElementById("themeIcon");
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark-mode", isDark);
+      themeIcon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+      localStorage.setItem("moeslim_theme", isDark ? "dark" : "light");
+    }
+    applyTheme(localStorage.getItem("moeslim_theme") === "dark");
+    themeBtn.addEventListener("click", () => {
+      applyTheme(!document.body.classList.contains("dark-mode"));
+    });
+
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+    hamburgerBtn.addEventListener("click", () => {
+      const next = !mobileDrawer.classList.contains("open");
+      mobileDrawer.classList.toggle("open", next);
+      hamburgerBtn.setAttribute("aria-expanded", String(next));
+    });
+
+    let allPlaylists = [];
+    let currentLessons = [];
+
+    function renderVideoPlayer(videoUrl, title) {
+      const box = document.getElementById("videoFrameBox");
+      const cleanUrl = (videoUrl || "").trim();
+      if (!cleanUrl) {
+        box.innerHTML = `<div style="padding:20px;color:#fff;">URL video belum diisi.</div>`;
+        return;
+      }
+
+      const isDirectFile = /\.(mp4|webm|ogg|m3u8)(\?.*)?$/i.test(cleanUrl);
+      if (isDirectFile) {
+        box.innerHTML = `
+          <video controls playsinline preload="metadata" controlsList="nodownload">
+            <source src="${cleanUrl}">
+            Browser Anda tidak mendukung pemutar video ini.
+          </video>
+        `;
+      } else {
+        box.innerHTML = `
+          <iframe src="${cleanUrl}" title="${title || "Video Kajian"}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        `;
+      }
+    }
+
+    function selectLesson(index) {
+      const lesson = currentLessons[index];
+      if (!lesson) return;
+
+      document.getElementById("activeLessonTitle").textContent = lesson.title || `Pelajaran ${index + 1}`;
+      renderVideoPlayer(lesson.video_url, lesson.title);
+
+      const buttons = document.querySelectorAll(".lesson-item-btn");
+      buttons.forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === index);
+      });
+    }
+
+    async function openPlaylist(playlist) {
+      document.getElementById("catalogSection").style.display = "none";
+      document.getElementById("playerSection").style.display = "block";
+
+      document.getElementById("activePlaylistTitle").textContent = playlist.title;
+      document.getElementById("activePlaylistMeta").textContent = [playlist.speaker, playlist.category].filter(Boolean).join(" • ");
+      document.getElementById("activePlaylistDesc").textContent = playlist.description || "";
+
+      const listBox = document.getElementById("lessonListContainer");
+      listBox.innerHTML = `<p class="section-sub">Memuat daftar pelajaran...</p>`;
+
+      const { data, error } = await db
+        .from("playlist_videos")
+        .select("id, title, video_url, duration, sort_order")
+        .eq("playlist_id", playlist.id)
+        .order("sort_order", { ascending: true });
+
+      if (error || !data || data.length === 0) {
+        currentLessons = [];
+        listBox.innerHTML = `<p class="section-sub">Belum ada video pada playlist ini.</p>`;
+        renderVideoPlayer("", "");
+        document.getElementById("activeLessonTitle").textContent = "Belum ada pelajaran";
+        return;
+      }
+
+      currentLessons = data;
+      listBox.innerHTML = data.map((v, idx) => `
+        <button type="button" class="lesson-item-btn" onclick="selectLesson(${idx})">
+          <span><strong>${idx + 1}.</strong> ${v.title}</span>
+          ${v.duration ? `<span class="section-sub">${v.duration}</span>` : ""}
+        </button>
+      `).join("");
+
+      selectLesson(0);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("backToCatalogBtn").addEventListener("click", () => {
+      document.getElementById("playerSection").style.display = "none";
+      document.getElementById("catalogSection").style.display = "block";
+      document.getElementById("videoFrameBox").innerHTML = "";
+    });
+
+    function renderPlaylistCatalog(list) {
+      const grid = document.getElementById("playlistGrid");
+      document.getElementById("playlistCountLabel").textContent = `${list.length} playlist`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<p class="section-sub">Belum ada playlist video tersedia.</p>`;
+        return;
+      }
+
+      grid.innerHTML = "";
+      list.forEach((pl) => {
+        const card = document.createElement("article");
+        card.className = "playlist-card";
+        card.innerHTML = `
+          ${pl.thumbnail_url ? `<div class="thumb-wrap"><img src="${pl.thumbnail_url}" alt="${pl.title}" loading="lazy" onerror="this.parentElement.style.display='none'"></div>` : ""}
+          <span class="card-cat-label">${pl.category || "Kajian"}</span>
+          <h3 class="playlist-title">${pl.title}</h3>
+          ${pl.speaker ? `<div class="playlist-speaker">${pl.speaker}</div>` : ""}
+          <p class="card-summary">${pl.description || ""}</p>
+        `;
+        card.addEventListener("click", () => openPlaylist(pl));
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("playlistSearch").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      if (!q) {
+        renderPlaylistCatalog(allPlaylists);
+        return;
+      }
+      const filtered = allPlaylists.filter(p =>
+        (p.title || "").toLowerCase().includes(q) ||
+        (p.speaker || "").toLowerCase().includes(q) ||
+        (p.category || "").toLowerCase().includes(q)
+      );
+      renderPlaylistCatalog(filtered);
+    });
+
+    async function initPlaylists() {
+      const { data, error } = await db
+        .from("video_playlists")
+        .select("id, title, slug, speaker, category, description, thumbnail_url, created_at")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        document.getElementById("playlistGrid").innerHTML = `<p class="section-sub">Gagal memuat playlist: ${error.message}</p>`;
+        return;
+      }
+
+      allPlaylists = data || [];
+      renderPlaylistCatalog(allPlaylists);
+    }
+
+    initPlaylists();
+  </script>
+</body>
+</html>
