@@ -26,7 +26,7 @@
       <nav class="desktop-nav" aria-label="Navigasi Utama">
         <a href="index.html" class="nav-link-btn" onclick="resetHome(event)">Beranda</a>
         <div class="nav-item" id="desktopCatItem">
-          <button type="button" class="nav-link-btn" onclick="toggleDesktopDropdown(event)">Kategori ▾</button>
+          <button type="button" class="nav-link-btn" id="desktopCatBtn">Kategori ▾</button>
           <div class="nav-dropdown" id="desktopCatDropdown"></div>
         </div>
         <a href="#artikel-terbaru" class="nav-link-btn">Artikel</a>
@@ -107,13 +107,13 @@
     <section class="page-section" id="artikel-terbaru" aria-label="Artikel Terbaru">
       <div class="section-head">
         <h2 class="section-heading" id="latestHeading">Artikel Terbaru</h2>
-        <button type="button" class="link-action" id="resetFilterBtn" style="display: none;" onclick="selectCategory('')">Tampilkan Semua</button>
+        <button type="button" class="link-action" id="resetFilterBtn" style="display: none;">Tampilkan Semua</button>
       </div>
       <div class="articles-grid" id="latestGrid">
         <p class="section-sub">Memuat artikel terbaru...</p>
       </div>
       <div class="load-more-wrap" id="loadMoreWrap" style="display: none;">
-        <button type="button" class="btn-outline" id="loadMoreBtn" onclick="loadMoreArticles()">Muat Lebih Banyak</button>
+        <button type="button" class="btn-outline" id="loadMoreBtn">Muat Lebih Banyak</button>
       </div>
     </section>
 
@@ -191,18 +191,8 @@
     const defaultKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
     const db = supabase.createClient(defaultUrl, defaultKey);
 
-    const PREFERRED_CATEGORIES = [
-      "Khutbah Jumat",
-      "Kajian Islam",
-      "Aqidah",
-      "Akhlak",
-      "Tafsir Al-Qur'an",
-      "Hadits",
-      "Keluarga Muslim",
-      "Pendidikan Islam"
-    ];
-
     let allArticles = [];
+    let categoryList = [];
     let selectedCategory = "";
     let searchTerm = "";
     let visibleCount = 6;
@@ -241,10 +231,10 @@
       hamburgerBtn.setAttribute("aria-expanded", String(next));
     });
 
-    function toggleDesktopDropdown(e) {
+    document.getElementById("desktopCatBtn").addEventListener("click", (e) => {
       e.preventDefault();
       document.getElementById("desktopCatItem").classList.toggle("open");
-    }
+    });
 
     document.addEventListener("click", (e) => {
       const desktopCat = document.getElementById("desktopCatItem");
@@ -292,39 +282,76 @@
       `;
     }
 
+    function selectCategory(cat, scrollToLatest = false) {
+      selectedCategory = (cat || "").trim();
+      visibleCount = 6;
+      renderCategories();
+      renderLatest();
+      if (scrollToLatest) {
+        document.getElementById("artikel-terbaru").scrollIntoView({ behavior: "smooth" });
+      }
+    }
+
     function renderCategories() {
-      const dbCats = Array.from(new Set(allArticles.map(a => (a.category || "").trim()).filter(Boolean)));
-      const ordered = [
-        ...PREFERRED_CATEGORIES.filter(c => dbCats.includes(c)),
-        ...dbCats.filter(c => !PREFERRED_CATEGORIES.includes(c))
-      ];
+      categoryList = Array.from(
+        new Set(allArticles.map(a => (a.category || "").trim()).filter(Boolean))
+      );
 
       const pillsEl = document.getElementById("categoryPills");
-      const allBtn = `<button type="button" class="category-pill ${selectedCategory === "" ? "active" : ""}" onclick="selectCategory('')">Semua</button>`;
-      const catBtns = ordered.map(cat => {
-        const activeClass = selectedCategory === cat ? "active" : "";
-        const safeCat = cat.replace(/'/g, "\\'");
-        return `<button type="button" class="category-pill ${activeClass}" onclick="selectCategory('${safeCat}')">${cat}</button>`;
-      }).join("");
-      pillsEl.innerHTML = allBtn + catBtns;
+      pillsEl.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = `category-pill ${selectedCategory === "" ? "active" : ""}`;
+      allBtn.textContent = "Semua";
+      allBtn.addEventListener("click", () => selectCategory("", false));
+      pillsEl.appendChild(allBtn);
+
+      categoryList.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `category-pill ${selectedCategory === cat ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => selectCategory(cat, false));
+        pillsEl.appendChild(btn);
+      });
 
       const desktopDrop = document.getElementById("desktopCatDropdown");
-      desktopDrop.innerHTML = ordered.map(cat => {
-        const safeCat = cat.replace(/'/g, "\\'");
-        return `<a onclick="selectCategory('${safeCat}'); document.getElementById('desktopCatItem').classList.remove('open');">${cat}</a>`;
-      }).join("");
+      desktopDrop.innerHTML = "";
+      categoryList.forEach((cat) => {
+        const link = document.createElement("a");
+        link.textContent = cat;
+        link.addEventListener("click", () => {
+          document.getElementById("desktopCatItem").classList.remove("open");
+          selectCategory(cat, true);
+        });
+        desktopDrop.appendChild(link);
+      });
 
       const mobileCatGrid = document.getElementById("mobileCatGrid");
-      mobileCatGrid.innerHTML = ordered.map(cat => {
-        const safeCat = cat.replace(/'/g, "\\'");
-        return `<a class="mobile-cat-chip" onclick="selectCategory('${safeCat}'); closeDrawer();">${cat}</a>`;
-      }).join("");
+      mobileCatGrid.innerHTML = "";
+      categoryList.forEach((cat) => {
+        const chip = document.createElement("a");
+        chip.className = "mobile-cat-chip";
+        chip.textContent = cat;
+        chip.addEventListener("click", () => {
+          closeDrawer();
+          selectCategory(cat, true);
+        });
+        mobileCatGrid.appendChild(chip);
+      });
 
       const footerCatLinks = document.getElementById("footerCatLinks");
-      footerCatLinks.innerHTML = ordered.slice(0, 6).map(cat => {
-        const safeCat = cat.replace(/'/g, "\\'");
-        return `<li><a href="#artikel-terbaru" onclick="selectCategory('${safeCat}')">${cat}</a></li>`;
-      }).join("");
+      footerCatLinks.innerHTML = "";
+      categoryList.slice(0, 6).forEach((cat) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = "#artikel-terbaru";
+        a.textContent = cat;
+        a.addEventListener("click", () => selectCategory(cat, false));
+        li.appendChild(a);
+        footerCatLinks.appendChild(li);
+      });
     }
 
     function renderFeatured() {
@@ -408,12 +435,14 @@
       }).join("");
     }
 
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      visibleCount = 6;
-      renderCategories();
+    document.getElementById("resetFilterBtn").addEventListener("click", () => {
+      selectCategory("", false);
+    });
+
+    document.getElementById("loadMoreBtn").addEventListener("click", () => {
+      visibleCount += PAGE_STEP;
       renderLatest();
-    }
+    });
 
     function resetHome(e) {
       if (e) e.preventDefault();
@@ -424,11 +453,6 @@
       renderCategories();
       renderLatest();
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function loadMoreArticles() {
-      visibleCount += PAGE_STEP;
-      renderLatest();
     }
 
     let searchTimer;
@@ -449,7 +473,6 @@
         .order("created_at", { ascending: false })
         .limit(60);
 
-      // Fallback aman jika kolom is_featured atau views belum ada di tabel articles
       if (error) {
         const fallback = await db
           .from("articles")
@@ -477,7 +500,7 @@
       const params = new URLSearchParams(window.location.search);
       const catParam = params.get("kategori");
       if (catParam) {
-        selectCategory(catParam);
+        selectCategory(catParam, false);
       }
     }
 
