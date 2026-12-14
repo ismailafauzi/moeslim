@@ -3,263 +3,220 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Artikel - portalmoeslim.com</title>
+  <title>Admin — portalmoeslim.com</title>
   <link rel="icon" type="image/png" href="logo-moeslim.png">
   <link rel="stylesheet" href="style.css">
   <link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
   <style>
-    .admin-box {
-      max-width: 820px;
+    .admin-panel {
+      max-width: 840px;
       margin: 28px auto 64px;
-      background-color: var(--surface-color);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 24px;
+      box-shadow: var(--shadow);
     }
-    .login-box {
+    .login-panel {
       max-width: 400px;
       margin: 56px auto;
     }
-    .form-group {
+    .field-group {
       margin-bottom: 16px;
     }
-    .form-group label {
+    .field-group label {
       display: block;
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 6px;
     }
-    .form-control {
+    .field-input {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      background-color: var(--bg-color);
-      color: var(--text-color);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--surface);
+      color: var(--text);
       font-size: 14px;
       font-family: inherit;
     }
-    .form-row {
+    .field-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
     }
     #editor {
-      height: 240px;
-      background-color: var(--bg-color);
-      color: var(--text-color);
-      border-bottom-left-radius: 8px;
-      border-bottom-right-radius: 8px;
+      height: 250px;
+      background-color: var(--surface);
+      color: var(--text);
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
     }
     .ql-toolbar.ql-snow {
-      background-color: var(--surface-color);
-      border-color: var(--border-color);
-      border-top-left-radius: 8px;
-      border-top-right-radius: 8px;
+      background-color: var(--card-bg);
+      border-color: var(--border);
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
     }
     .ql-container.ql-snow {
-      border-color: var(--border-color);
-      font-size: 15.5px;
+      border-color: var(--border);
+      font-size: 16px;
     }
-    .btn {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background-color: var(--primary-blue);
-      color: #fff;
-    }
-    .btn-secondary {
-      background-color: var(--bg-color);
-      border: 1px solid var(--border-color);
-      color: var(--text-color);
-    }
-    .btn-danger {
-      background-color: #dc2626;
-      color: #fff;
-      padding: 6px 12px;
-      font-size: 12.5px;
-    }
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 12.5px;
-    }
-    .admin-header-bar {
+    .admin-topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border-color);
       flex-wrap: wrap;
       gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
     }
-    .article-manage-list {
-      margin-top: 32px;
-      border-top: 1px solid var(--border-color);
-      padding-top: 20px;
-    }
-    .manage-item {
+    .manage-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border-color);
       gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
     }
-    .manage-title {
-      font-weight: 700;
-      font-size: 14.5px;
-    }
-    .manage-meta {
-      font-size: 12px;
-      color: var(--muted-text);
-    }
-    .manage-actions {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .status-msg {
-      margin-top: 12px;
+    .status-line {
+      margin-top: 10px;
       font-size: 13px;
       font-weight: 600;
     }
-    .upload-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
     @media (max-width: 640px) {
-      .admin-box { padding: 16px; }
-      .form-row { grid-template-columns: 1fr; }
-      .manage-item { flex-direction: column; align-items: flex-start; }
+      .admin-panel { padding: 16px; }
+      .field-row { grid-template-columns: 1fr; }
+      .manage-row { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
 <body>
 
-  <header class="container top-header">
-    <a href="index.html" class="logo">
-      <img src="logo-moeslim.png" alt="Logo MOESLIM" class="site-logo-img">
-      <span class="brand-name">portalmoeslim.com</span>
-    </a>
-    <div>
-      <button type="button" class="theme-toggle" id="themeBtn">🌙 Gelap</button>
+  <header class="site-header">
+    <div class="container header-bar">
+      <a href="index.html" class="brand-link">
+        <img src="logo-moeslim.png" alt="Logo portalmoeslim.com" class="brand-logo-img">
+        <span class="brand-text">portalmoeslim.com</span>
+      </a>
+      <div class="header-tools">
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Ganti Tema">
+          <span id="themeIcon"></span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="container" id="loginSection">
-    <div class="admin-box login-box">
-      <h2 style="margin-bottom: 16px;">Login Admin</h2>
+    <div class="admin-panel login-panel">
+      <h1 class="section-heading" style="margin-bottom: 16px;">Login Admin</h1>
       <form id="loginForm">
-        <div class="form-group">
+        <div class="field-group">
           <label for="email">Email</label>
-          <input type="email" id="email" class="form-control" required placeholder="admin@email.com">
+          <input type="email" id="email" class="field-input" required placeholder="admin@email.com">
         </div>
-        <div class="form-group">
+        <div class="field-group">
           <label for="password">Password</label>
-          <input type="password" id="password" class="form-control" required placeholder="••••••••">
+          <input type="password" id="password" class="field-input" required placeholder="••••••••">
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk</button>
-        <div class="status-msg" id="loginMsg"></div>
+        <button type="submit" class="btn-navy" style="width: 100%; justify-content: center;">Masuk</button>
+        <div class="status-line" id="loginMsg"></div>
       </form>
     </div>
   </main>
 
   <main class="container" id="dashboardSection" style="display: none;">
-    <div class="admin-box">
-      <div class="admin-header-bar">
+    <div class="admin-panel">
+      <div class="admin-topbar">
         <div>
-          <h2 id="formHeading">Tulis Artikel Baru</h2>
-          <span class="manage-meta" id="adminUserEmail"></span>
+          <h1 class="section-heading" id="formHeading">Tulis Artikel Baru</h1>
+          <span class="section-sub" id="adminUserEmail"></span>
         </div>
         <div style="display: flex; gap: 8px;">
-          <a href="index.html" class="btn btn-secondary btn-sm" style="text-decoration: none;">Lihat Web</a>
-          <button type="button" class="btn btn-secondary btn-sm" id="logoutBtn">Keluar</button>
+          <a href="index.html" class="btn-outline" style="text-decoration: none; padding: 7px 14px;">Lihat Web</a>
+          <button type="button" class="btn-outline" id="logoutBtn" style="padding: 7px 14px;">Keluar</button>
         </div>
       </div>
 
       <form id="articleForm">
         <input type="hidden" id="editingId">
 
-        <div class="form-group">
+        <div class="field-group">
           <label for="title">Judul Artikel</label>
-          <input type="text" id="title" class="form-control" required placeholder="Contoh: Adab Menuntut Ilmu dalam Islam">
+          <input type="text" id="title" class="field-input" required placeholder="Judul artikel...">
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="slug">Slug URL (otomatis)</label>
-            <input type="text" id="slug" class="form-control" required placeholder="adab-menuntut-ilmu-dalam-islam">
+        <div class="field-row">
+          <div class="field-group">
+            <label for="slug">Slug URL</label>
+            <input type="text" id="slug" class="field-input" required placeholder="slug-artikel">
           </div>
-          <div class="form-group">
+          <div class="field-group">
             <label for="category">Kategori</label>
-            <select id="category" class="form-control" required>
-              <option value="Akidah">Akidah</option>
-              <option value="Manhaj">Manhaj</option>
-              <option value="Fikih">Fikih</option>
-              <option value="Akhlak dan Nasihat">Akhlak dan Nasihat</option>
-              <option value="Fatwa Ulama">Fatwa Ulama</option>
-              <option value="Tazkiyatun Nufus">Tazkiyatun Nufus</option>
-              <option value="Khotbah Jum'at">Khotbah Jum'at</option>
+            <select id="category" class="field-input" required>
+              <option value="Khutbah Jumat">Khutbah Jumat</option>
+              <option value="Kajian Islam">Kajian Islam</option>
+              <option value="Aqidah">Aqidah</option>
+              <option value="Akhlak">Akhlak</option>
+              <option value="Tafsir Al-Qur'an">Tafsir Al-Qur'an</option>
+              <option value="Hadits">Hadits</option>
+              <option value="Keluarga Muslim">Keluarga Muslim</option>
+              <option value="Pendidikan Islam">Pendidikan Islam</option>
             </select>
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
+        <div class="field-row">
+          <div class="field-group">
             <label for="author">Penulis</label>
-            <input type="text" id="author" class="form-control" required placeholder="Nama Ustadz / Penulis">
+            <input type="text" id="author" class="field-input" required placeholder="Nama penulis">
           </div>
-          <div class="form-group">
-            <label for="imageUrl">URL Gambar Utama (otomatis terisi saat upload)</label>
-            <input type="url" id="imageUrl" class="form-control" placeholder="https://... atau pilih file di bawah">
+          <div class="field-group">
+            <label for="imageUrl">URL Gambar Utama</label>
+            <input type="url" id="imageUrl" class="field-input" placeholder="https://... atau upload di bawah">
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="imageFile">Upload Gambar Langsung dari Perangkat (Opsional)</label>
-          <div class="upload-row">
-            <input type="file" id="imageFile" accept="image/*" class="form-control" style="flex: 1;">
-          </div>
-          <div class="status-msg" id="uploadMsg" style="margin-top: 6px;"></div>
+        <div class="field-group">
+          <label for="imageFile">Upload Gambar dari Perangkat (Opsional)</label>
+          <input type="file" id="imageFile" accept="image/*" class="field-input">
+          <div class="status-line" id="uploadMsg"></div>
         </div>
 
-        <div class="form-group">
-          <label for="excerpt">Ringkasan Singkat (tampil di beranda)</label>
-          <textarea id="excerpt" rows="2" class="form-control" placeholder="Ringkasan 1-2 kalimat..."></textarea>
+        <div class="field-group">
+          <label for="excerpt">Ringkasan Singkat</label>
+          <textarea id="excerpt" rows="2" class="field-input" placeholder="Ringkasan singkat artikel..."></textarea>
         </div>
 
-        <div class="form-group">
+        <div class="field-group">
           <label>Isi Artikel</label>
           <div id="editor"></div>
         </div>
 
-        <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
-          <input type="checkbox" id="isPublished" checked>
-          <label for="isPublished" style="margin: 0; cursor: pointer;">Tayangkan artikel (Published)</label>
+        <div class="field-group" style="display: flex; gap: 18px; flex-wrap: wrap;">
+          <label style="display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;">
+            <input type="checkbox" id="isPublished" checked> Tayangkan (Published)
+          </label>
+          <label style="display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer;">
+            <input type="checkbox" id="isFeatured"> Jadikan Artikel Pilihan
+          </label>
         </div>
 
         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <button type="submit" class="btn btn-primary" id="saveBtn">Simpan Artikel</button>
-          <button type="button" class="btn btn-secondary" id="resetFormBtn">Bersihkan Form</button>
+          <button type="submit" class="btn-navy" id="saveBtn">Simpan Artikel</button>
+          <button type="button" class="btn-outline" id="resetFormBtn">Bersihkan Form</button>
         </div>
 
-        <div class="status-msg" id="formMsg"></div>
+        <div class="status-line" id="formMsg"></div>
       </form>
 
-      <div class="article-manage-list">
-        <h3 style="margin-bottom: 12px;">Daftar Artikel di Database</h3>
+      <section style="margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border);">
+        <h2 class="section-heading" style="margin-bottom: 12px;">Kelola Artikel</h2>
         <div id="manageList">Memuat daftar...</div>
-      </div>
+      </section>
     </div>
   </main>
 
@@ -268,223 +225,204 @@
     const defaultKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
     const db = supabase.createClient(defaultUrl, defaultKey);
 
-    const quill = new Quill('#editor', {
-      theme: 'snow',
+    const SUN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+    const MOON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+    const themeBtn = document.getElementById("themeBtn");
+    const themeIcon = document.getElementById("themeIcon");
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark-mode", isDark);
+      themeIcon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+      localStorage.setItem("moeslim_theme", isDark ? "dark" : "light");
+    }
+
+    applyTheme(localStorage.getItem("moeslim_theme") === "dark");
+    themeBtn.addEventListener("click", () => {
+      applyTheme(!document.body.classList.contains("dark-mode"));
+    });
+
+    const quill = new Quill("#editor", {
+      theme: "snow",
       modules: {
         toolbar: [
           [{ header: [2, 3, false] }],
-          ['bold', 'italic', 'underline'],
-          ['blockquote', 'link'],
-          [{ list: 'ordered' }, { list: 'bullet' }],
-          ['clean']
+          ["bold", "italic", "underline"],
+          ["blockquote", "link"],
+          [{ list: "ordered" }, { list: "bullet" }],
+          ["clean"]
         ]
       }
     });
 
-    const loginSection = document.getElementById('loginSection');
-    const dashboardSection = document.getElementById('dashboardSection');
-    const loginMsg = document.getElementById('loginMsg');
-    const formMsg = document.getElementById('formMsg');
-    const uploadMsg = document.getElementById('uploadMsg');
+    const loginSection = document.getElementById("loginSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const loginMsg = document.getElementById("loginMsg");
+    const formMsg = document.getElementById("formMsg");
+    const uploadMsg = document.getElementById("uploadMsg");
 
     function toSlug(text) {
-      return text
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-');
+      return text.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-");
     }
 
-    document.getElementById('title').addEventListener('input', (e) => {
-      if (!document.getElementById('editingId').value) {
-        document.getElementById('slug').value = toSlug(e.target.value);
+    document.getElementById("title").addEventListener("input", (e) => {
+      if (!document.getElementById("editingId").value) {
+        document.getElementById("slug").value = toSlug(e.target.value);
       }
     });
 
-    document.getElementById('imageFile').addEventListener('change', async (e) => {
+    document.getElementById("imageFile").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-
-      uploadMsg.style.color = 'var(--text-color)';
-      uploadMsg.textContent = 'Mengunggah gambar ke Supabase Storage...';
-
-      const ext = file.name.split('.').pop();
+      uploadMsg.textContent = "Mengunggah gambar...";
+      const ext = file.name.split(".").pop();
       const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
       const { error } = await db.storage
-        .from('artikel-images')
-        .upload(filePath, file, { cacheControl: '3600', upsert: false });
+        .from("artikel-images")
+        .upload(filePath, file, { cacheControl: "3600", upsert: false });
 
       if (error) {
-        uploadMsg.style.color = '#dc2626';
-        uploadMsg.textContent = `Gagal upload gambar: ${error.message}`;
+        uploadMsg.style.color = "#DC2626";
+        uploadMsg.textContent = `Gagal upload: ${error.message}`;
         return;
       }
 
-      const { data: publicUrlData } = db.storage
-        .from('artikel-images')
-        .getPublicUrl(filePath);
-
-      document.getElementById('imageUrl').value = publicUrlData.publicUrl;
-      uploadMsg.style.color = '#16a34a';
-      uploadMsg.textContent = 'Gambar berhasil diunggah dan link terisi otomatis!';
+      const { data: pub } = db.storage.from("artikel-images").getPublicUrl(filePath);
+      document.getElementById("imageUrl").value = pub.publicUrl;
+      uploadMsg.style.color = "#16A34A";
+      uploadMsg.textContent = "Gambar berhasil diunggah.";
     });
 
     async function checkSession() {
       const { data: { session } } = await db.auth.getSession();
       if (session) {
-        loginSection.style.display = 'none';
-        dashboardSection.style.display = 'block';
-        document.getElementById('adminUserEmail').textContent = `Login sebagai: ${session.user.email}`;
+        loginSection.style.display = "none";
+        dashboardSection.style.display = "block";
+        document.getElementById("adminUserEmail").textContent = `Login: ${session.user.email}`;
         loadManageList();
       } else {
-        loginSection.style.display = 'block';
-        dashboardSection.style.display = 'none';
+        loginSection.style.display = "block";
+        dashboardSection.style.display = "none";
       }
     }
 
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      loginMsg.textContent = 'Sedang masuk...';
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
-
+      loginMsg.textContent = "Masuk...";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
       const { error } = await db.auth.signInWithPassword({ email, password });
       if (error) {
-        loginMsg.style.color = '#dc2626';
-        loginMsg.textContent = `Gagal masuk: ${error.message}`;
+        loginMsg.style.color = "#DC2626";
+        loginMsg.textContent = error.message;
       } else {
-        loginMsg.textContent = '';
+        loginMsg.textContent = "";
         checkSession();
       }
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
       await db.auth.signOut();
       checkSession();
     });
 
     function resetForm() {
-      document.getElementById('editingId').value = '';
-      document.getElementById('formHeading').textContent = 'Tulis Artikel Baru';
-      document.getElementById('articleForm').reset();
-      document.getElementById('isPublished').checked = true;
-      quill.root.innerHTML = '';
-      formMsg.textContent = '';
-      uploadMsg.textContent = '';
+      document.getElementById("editingId").value = "";
+      document.getElementById("formHeading").textContent = "Tulis Artikel Baru";
+      document.getElementById("articleForm").reset();
+      document.getElementById("isPublished").checked = true;
+      document.getElementById("isFeatured").checked = false;
+      quill.root.innerHTML = "";
+      formMsg.textContent = "";
+      uploadMsg.textContent = "";
     }
-    document.getElementById('resetFormBtn').addEventListener('click', resetForm);
+    document.getElementById("resetFormBtn").addEventListener("click", resetForm);
 
-    document.getElementById('articleForm').addEventListener('submit', async (e) => {
+    document.getElementById("articleForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const saveBtn = document.getElementById('saveBtn');
+      const saveBtn = document.getElementById("saveBtn");
       saveBtn.disabled = true;
-      formMsg.style.color = 'var(--text-color)';
-      formMsg.textContent = 'Menyimpan artikel...';
+      formMsg.style.color = "var(--text)";
+      formMsg.textContent = "Menyimpan...";
 
-      const editingId = document.getElementById('editingId').value;
+      const editingId = document.getElementById("editingId").value;
       const payload = {
-        title: document.getElementById('title').value.trim(),
-        slug: document.getElementById('slug').value.trim(),
-        category: document.getElementById('category').value,
-        author: document.getElementById('author').value.trim(),
-        image_url: document.getElementById('imageUrl').value.trim() || null,
-        excerpt: document.getElementById('excerpt').value.trim() || null,
+        title: document.getElementById("title").value.trim(),
+        slug: document.getElementById("slug").value.trim(),
+        category: document.getElementById("category").value,
+        author: document.getElementById("author").value.trim(),
+        image_url: document.getElementById("imageUrl").value.trim() || null,
+        excerpt: document.getElementById("excerpt").value.trim() || null,
         content: quill.root.innerHTML,
-        is_published: document.getElementById('isPublished').checked
+        is_published: document.getElementById("isPublished").checked,
+        is_featured: document.getElementById("isFeatured").checked
       };
 
-      let result;
-      if (editingId) {
-        result = await db.from('articles').update(payload).eq('id', editingId);
-      } else {
-        result = await db.from('articles').insert([payload]);
-      }
+      const res = editingId
+        ? await db.from("articles").update(payload).eq("id", editingId)
+        : await db.from("articles").insert([payload]);
 
       saveBtn.disabled = false;
-
-      if (result.error) {
-        formMsg.style.color = '#dc2626';
-        formMsg.textContent = `Gagal menyimpan: ${result.error.message}`;
+      if (res.error) {
+        formMsg.style.color = "#DC2626";
+        formMsg.textContent = `Gagal menyimpan: ${res.error.message}`;
       } else {
-        formMsg.style.color = '#16a34a';
-        formMsg.textContent = editingId ? 'Artikel berhasil diperbarui!' : 'Artikel berhasil diterbitkan!';
+        formMsg.style.color = "#16A34A";
+        formMsg.textContent = "Artikel berhasil disimpan.";
         resetForm();
         loadManageList();
       }
     });
 
     async function loadManageList() {
-      const container = document.getElementById('manageList');
+      const container = document.getElementById("manageList");
       const { data, error } = await db
-        .from('articles')
-        .select('id, title, slug, category, author, is_published, created_at')
-        .order('created_at', { ascending: false });
+        .from("articles")
+        .select("id, title, category, author, is_published, created_at")
+        .order("created_at", { ascending: false });
 
       if (error) {
-        container.innerHTML = `<p>Gagal memuat daftar: ${error.message}</p>`;
+        container.innerHTML = `<p class="section-sub">${error.message}</p>`;
         return;
       }
 
-      if (!data || data.length === 0) {
-        container.innerHTML = '<p>Belum ada artikel di database.</p>';
-        return;
-      }
-
-      container.innerHTML = data.map(item => `
-        <div class="manage-item">
+      container.innerHTML = (data || []).map(item => `
+        <div class="manage-row">
           <div>
-            <div class="manage-title">${item.title}</div>
-            <div class="manage-meta">
-              ${item.category} • oleh ${item.author} • ${item.is_published ? 'Tayang' : 'Draft'}
-            </div>
+            <div style="font-weight: 700; font-size: 14.5px;">${item.title}</div>
+            <div class="section-sub">${item.category} • ${item.author} • ${item.is_published ? "Tayang" : "Draft"}</div>
           </div>
-          <div class="manage-actions">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="editArticle(${item.id})">Edit</button>
-            <button type="button" class="btn btn-danger" onclick="deleteArticle(${item.id}, '${item.title.replace(/'/g, "\\'")}')">Hapus</button>
+          <div style="display: flex; gap: 8px; flex-shrink: 0;">
+            <button type="button" class="btn-outline" style="padding: 6px 12px;" onclick="editArticle(${item.id})">Edit</button>
+            <button type="button" class="btn-outline" style="padding: 6px 12px; color: #DC2626; border-color: #DC2626;" onclick="deleteArticle(${item.id}, '${item.title.replace(/'/g, "\\'")}')">Hapus</button>
           </div>
         </div>
-      `).join('');
+      `).join("");
     }
 
     window.editArticle = async function(id) {
-      const { data, error } = await db.from('articles').select('*').eq('id', id).single();
+      const { data, error } = await db.from("articles").select("*").eq("id", id).single();
       if (error || !data) return;
-
-      document.getElementById('editingId').value = data.id;
-      document.getElementById('formHeading').textContent = 'Edit Artikel';
-      document.getElementById('title').value = data.title;
-      document.getElementById('slug').value = data.slug;
-      document.getElementById('category').value = data.category;
-      document.getElementById('author').value = data.author;
-      document.getElementById('imageUrl').value = data.image_url || '';
-      document.getElementById('excerpt').value = data.excerpt || '';
-      document.getElementById('isPublished').checked = data.is_published;
-      quill.root.innerHTML = data.content || '';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById("editingId").value = data.id;
+      document.getElementById("formHeading").textContent = "Edit Artikel";
+      document.getElementById("title").value = data.title || "";
+      document.getElementById("slug").value = data.slug || "";
+      document.getElementById("category").value = data.category || "Kajian Islam";
+      document.getElementById("author").value = data.author || "";
+      document.getElementById("imageUrl").value = data.image_url || "";
+      document.getElementById("excerpt").value = data.excerpt || "";
+      document.getElementById("isPublished").checked = Boolean(data.is_published);
+      document.getElementById("isFeatured").checked = Boolean(data.is_featured);
+      quill.root.innerHTML = data.content || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     window.deleteArticle = async function(id, title) {
-      if (!confirm(`Yakin ingin menghapus artikel "${title}"?`)) return;
-      const { error } = await db.from('articles').delete().eq('id', id);
-      if (error) {
-        alert(`Gagal menghapus: ${error.message}`);
-      } else {
-        loadManageList();
-      }
+      if (!confirm(`Hapus artikel "${title}"?`)) return;
+      const { error } = await db.from("articles").delete().eq("id", id);
+      if (!error) loadManageList();
     };
-
-    const themeBtn = document.getElementById('themeBtn');
-    if (localStorage.getItem('theme') === 'dark') {
-      document.body.classList.add('dark-mode');
-      themeBtn.textContent = '☀️ Terang';
-    }
-    themeBtn.addEventListener('click', () => {
-      document.body.classList.toggle('dark-mode');
-      const isDark = document.body.classList.contains('dark-mode');
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      themeBtn.textContent = isDark ? '☀️ Terang' : '🌙 Gelap';
-    });
 
     checkSession();
   </script>
