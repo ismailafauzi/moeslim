@@ -276,6 +276,24 @@
       }
     });
 
+    // Menyatukan ejaan kategori ganda seperti "Khutbah Jumat" dan "Khotbah Jum'at"
+    function normalizeCategoryKey(cat) {
+      const clean = (cat || "").trim().toLowerCase().replace(/['’`]/g, "");
+      if (clean === "khutbah jumat" || clean === "khotbah jumat") {
+        return "khutbah-jumat";
+      }
+      return clean;
+    }
+
+    function displayCategoryLabel(cat) {
+      const raw = (cat || "").trim();
+      if (!raw) return "Umum";
+      if (normalizeCategoryKey(raw) === "khutbah-jumat") {
+        return "Khotbah Jum'at";
+      }
+      return raw;
+    }
+
     function estimateReadTime(text) {
       const clean = (text || "").replace(/<[^>]*>/g, " ").trim();
       const words = clean ? clean.split(/\s+/).length : 0;
@@ -295,6 +313,7 @@
       const url = `artikel.html?slug=${encodeURIComponent(item.slug)}`;
       const readTime = estimateReadTime(item.excerpt || item.title);
       const dateText = formatDateId(item.created_at);
+      const catLabel = displayCategoryLabel(item.category);
 
       const imgHtml = item.image_url
         ? `<a href="${url}" class="thumb-wrap"><img src="${item.image_url}" alt="${item.title}" loading="lazy" onerror="this.parentElement.style.display='none'"></a>`
@@ -303,7 +322,7 @@
       return `
         <article class="article-card">
           ${imgHtml}
-          <span class="card-cat-label">${item.category || "Umum"}</span>
+          <span class="card-cat-label">${catLabel}</span>
           <h3 class="card-heading"><a href="${url}">${item.title}</a></h3>
           <p class="card-summary">${item.excerpt || ""}</p>
           <div class="card-footer-meta">
@@ -326,16 +345,24 @@
     }
 
     function renderCategories() {
-      categoryList = Array.from(
-        new Set(allArticles.map(a => (a.category || "").trim()).filter(Boolean))
-      );
+      const map = new Map();
+      allArticles.forEach((a) => {
+        const raw = (a.category || "").trim();
+        if (!raw) return;
+        const key = normalizeCategoryKey(raw);
+        if (!map.has(key)) {
+          map.set(key, displayCategoryLabel(raw));
+        }
+      });
+      categoryList = Array.from(map.values());
 
+      const activeKey = selectedCategory ? normalizeCategoryKey(selectedCategory) : "";
       const pillsEl = document.getElementById("categoryPills");
       pillsEl.innerHTML = "";
 
       const allBtn = document.createElement("button");
       allBtn.type = "button";
-      allBtn.className = `category-pill ${selectedCategory === "" ? "active" : ""}`;
+      allBtn.className = `category-pill ${activeKey === "" ? "active" : ""}`;
       allBtn.textContent = "Semua";
       allBtn.addEventListener("click", () => selectCategory("", false));
       pillsEl.appendChild(allBtn);
@@ -343,7 +370,7 @@
       categoryList.forEach((cat) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `category-pill ${selectedCategory === cat ? "active" : ""}`;
+        btn.className = `category-pill ${activeKey === normalizeCategoryKey(cat) ? "active" : ""}`;
         btn.textContent = cat;
         btn.addEventListener("click", () => selectCategory(cat, false));
         pillsEl.appendChild(btn);
@@ -407,19 +434,22 @@
 
       let filtered = [...allArticles];
       if (selectedCategory) {
-        filtered = filtered.filter(a => (a.category || "").trim() === selectedCategory);
+        const targetKey = normalizeCategoryKey(selectedCategory);
+        filtered = filtered.filter(a => normalizeCategoryKey(a.category) === targetKey);
       }
       if (searchTerm) {
         const q = searchTerm.toLowerCase();
         filtered = filtered.filter(a =>
           (a.title || "").toLowerCase().includes(q) ||
           (a.excerpt || "").toLowerCase().includes(q) ||
-          (a.category || "").toLowerCase().includes(q)
+          displayCategoryLabel(a.category).toLowerCase().includes(q)
         );
       }
 
       if (selectedCategory || searchTerm) {
-        heading.textContent = selectedCategory ? `Kategori: ${selectedCategory}` : `Hasil Pencarian: "${searchTerm}"`;
+        heading.textContent = selectedCategory
+          ? `Kategori: ${displayCategoryLabel(selectedCategory)}`
+          : `Hasil Pencarian: "${searchTerm}"`;
         resetBtn.style.display = "inline-block";
       } else {
         heading.textContent = "Artikel Terbaru";
@@ -460,7 +490,7 @@
           <a href="${url}" class="popular-item">
             ${imgTag}
             <div class="popular-info">
-              <span class="card-cat-label">${item.category || "Umum"}${viewsBadge}</span>
+              <span class="card-cat-label">${displayCategoryLabel(item.category)}${viewsBadge}</span>
               <div class="popular-title">${item.title}</div>
             </div>
           </a>
